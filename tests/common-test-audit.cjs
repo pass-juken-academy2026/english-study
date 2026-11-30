@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 function matchingBracket(source, open) {
+  if (!Number.isInteger(open) || open < 0 || open >= source.length) throw new Error('Invalid opening bracket position');
   let depth = 0, quote = '', escaped = false;
   for (let i = open; i < source.length; i++) {
     const ch = source[i];
@@ -23,8 +24,11 @@ function extractArray(source, marker) {
   const at = source.indexOf(marker);
   if (at < 0) throw new Error('Missing marker: ' + marker);
   const open = source.indexOf('[', at + marker.length);
+  if (open < 0) throw new Error('Missing array after marker: ' + marker);
   const close = matchingBracket(source, open);
-  return JSON.parse(source.slice(open, close + 1));
+  const parsed = JSON.parse(source.slice(open, close + 1));
+  if (!Array.isArray(parsed)) throw new Error('Expected array after marker: ' + marker);
+  return parsed;
 }
 function splitItems(source, open, close) {
   const out = [];
@@ -54,7 +58,9 @@ const source = fs.readFileSync('index.html', 'utf8');
 const errors = [];
 const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 const sectionAt = source.indexOf('const EN_COMMON_SECTIONS=');
+if (sectionAt < 0) throw new Error('Missing marker: const EN_COMMON_SECTIONS=');
 const sectionOpen = source.indexOf('[', sectionAt);
+if (sectionOpen < 0) throw new Error('Missing section array');
 const sectionClose = matchingBracket(source, sectionOpen);
 const sectionSource = source.slice(sectionOpen, sectionClose + 1);
 const qMatches = [...sectionSource.matchAll(/questions\s*:\s*\[/g)];
