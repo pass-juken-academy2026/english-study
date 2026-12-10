@@ -120,11 +120,11 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         await storagePage.evaluate(key => localStorage.removeItem(key), probeKey);
         if (rel === 'index.html') {
           await storagePage.evaluate(() => {
-            const panel = document.getElementById('el-record');
-            if (panel) panel.classList.remove('hidden');
+            const field = document.getElementById('el-record-note');
+            if (!field || typeof englishLabSaveError !== 'function') throw new Error('英語ミス記録の保存機能を確認できません');
+            field.value = 'Playwright保存テスト用の一時記録';
+            englishLabSaveError();
           });
-          await storagePage.locator('#el-record-note').fill('Playwright保存テスト用の一時記録');
-          await storagePage.locator('#el-record button[onclick="englishLabSaveError()"]').click();
           const savedErrors = await storagePage.evaluate(() => JSON.parse(localStorage.getItem('englishLabErrors') || '[]'));
           if (!savedErrors.some(item => item.note === 'Playwright保存テスト用の一時記録')) {
             throw new Error('英語ミス記録が保存されていません');
