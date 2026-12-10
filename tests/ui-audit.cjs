@@ -118,6 +118,24 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         const persisted = await storagePage.evaluate(key => localStorage.getItem(key), probeKey);
         if (persisted !== probeValue) failures.push(rel + ': localStorage value did not survive page reload');
         await storagePage.evaluate(key => localStorage.removeItem(key), probeKey);
+        if (rel === 'index.html') {
+          await storagePage.evaluate(() => {
+            const panel = document.getElementById('el-record');
+            if (panel) panel.classList.remove('hidden');
+          });
+          await storagePage.locator('#el-record-note').fill('Playwright保存テスト用の一時記録');
+          await storagePage.locator('#el-record button[onclick="englishLabSaveError()"]').click();
+          const savedErrors = await storagePage.evaluate(() => JSON.parse(localStorage.getItem('englishLabErrors') || '[]'));
+          if (!savedErrors.some(item => item.note === 'Playwright保存テスト用の一時記録')) {
+            throw new Error('英語ミス記録が保存されていません');
+          }
+          await storagePage.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+          const restoredErrors = await storagePage.evaluate(() => JSON.parse(localStorage.getItem('englishLabErrors') || '[]'));
+          if (!restoredErrors.some(item => item.note === 'Playwright保存テスト用の一時記録')) {
+            throw new Error('再読み込み後に英語ミス記録を復元できません');
+          }
+          await storagePage.evaluate(() => localStorage.removeItem('englishLabErrors'));
+        }
       } catch (e) {
         failures.push(rel + ': localStorage reload persistence check failed: ' + e.message);
       } finally {
