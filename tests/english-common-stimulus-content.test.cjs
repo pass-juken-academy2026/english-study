@@ -28,6 +28,8 @@ assert.ok(breakStudy.passage.includes('Both groups spent twenty minutes on the t
   'the short-break comparison must control task time and total session time');
 assert.ok(breakStudy.passage.includes('after submitting its list'),
   'the continuous-work group must complete the card-sorting activity after the task');
+assert.ok(source.includes('公式音源ではありません'),
+  'listening instructions must identify browser speech synthesis as non-official audio');
 const tableStimuli = sections.filter(section =>
   section.passage.split(/\r?\n/u).filter(line => line.includes('|')).length >= 3);
 assert.ok(tableStimuli.length >= 2, 'expected at least two multi-row data tables');
