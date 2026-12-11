@@ -232,7 +232,7 @@ function copyEnglishMockText(kind){
  if(mode!=="mock"||!Array.isArray(items)||!items.length){$("englishCopyStatus").textContent="先に模擬テストを開始してください。";return}
  if(!["questions","answers","combined"].includes(kind))return;
  const title=$("quizTitle")?.textContent||"英語 模擬テスト";
- const plain=html=>{const box=document.createElement("div");box.innerHTML=String(html||"");return(box.textContent||"").trim()};
+ const plain=html=>{const doc=new DOMParser().parseFromString(String(html||""),"text/html");return(doc.body.textContent||"").trim()};
  const build=(includeAnswers,includeAudio)=>{
   const seen=new Set();
   return items.map((q,i)=>{
