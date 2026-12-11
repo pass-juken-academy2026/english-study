@@ -410,7 +410,7 @@ groups[cat]||(groups[cat]={t:0,c:0});groups[cat].t++;if(a.correct)groups[cat].c+
 if(!Object.keys(groups).length)html+='<p class="muted">まだ学習履歴がありません。問題を解くとここに表示されます。</p>';
 html+=Object.entries(groups).map(([name,v])=>'<div class="resultrow">'+esc(name)+'：'+v.c+'/'+v.t+'（'+Math.round(v.c/v.t*100)+'%）'+(v.c/v.t<.7?' ・復習おすすめ':'')+'</div>').join('');
 html+='<h3>文法分野ごとの累計</h3>';
-html+=TOPICS.map((t,i)=>{let x=data.topicStats[i];return '<div class="resultrow">'+esc(t)+'：'+(x?x.correct+'/'+x.total+'（'+Math.round(x.correct/x.total*100)+'%）':'未解答')+(data.weak.includes(i)?' ・復習候補':'')+'</div>'}).join('');
+html+=TOPICS.map((t,i)=>{let x=data.topicStats[i];let correct=Number.isSafeInteger(Number(x&&x.correct))&&Number(x.correct)>=0?Number(x.correct):0;let total=Number.isSafeInteger(Number(x&&x.total))&&Number(x.total)>=0?Number(x.total):0;return '<div class="resultrow">'+esc(t)+'：'+(total?correct+'/'+total+'（'+Math.round(Math.min(correct,total)/total*100)+'%）':'未解答')+(data.weak.includes(i)?' ・復習候補':'')+'</div>'}).join('');
 $("historyBody").innerHTML=html;
 }
 function resetData(){if(confirm("すべての履歴を削除しますか？")){data=blank();save();home()}}
