@@ -14,7 +14,7 @@ function extractArray(marker) {
     const ch = source[i];
     if (quote) {
       if (escaped) escaped = false;
-      else if (ch === '\\\\') escaped = true;
+      else if (ch === '\\') escaped = true;
       else if (ch === quote) quote = '';
       continue;
     }
@@ -24,8 +24,8 @@ function extractArray(marker) {
       depth--;
       if (depth === 0) {
         const raw = source.slice(open, i + 1)
-          .replace(/([{,]\\s*)([A-Za-z_$][\\w$]*)\\s*:/g, '$1"$2":')
-          .replace(/,\\s*([}\\]])/g, '$1');
+          .replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":')
+          .replace(/,\s*([}\]])/g, '$1');
         return JSON.parse(raw);
       }
     }
@@ -44,8 +44,8 @@ assert.ok(source.includes('grammar.push({id:"gx"'), 'generated grammar records m
 assert.equal(grammar.length + grammarPatterns.length, 87, 'active grammar bank should contain 87 questions');
 
 assert.equal(reading.length, 10, 'active reading bank should contain 10 passages');
-assert.match(source, /<span class="tag">87題<\\/span><h3>② 文法/);
-assert.match(source, /<span class="tag">10題<\\/span><h3>④ 長文読解/);
+assert.match(source, /<span class="tag">87題<\/span><h3>② 文法/);
+assert.match(source, /<span class="tag">10題<\/span><h3>④ 長文読解/);
 
 const ids = new Set();
 for (const [i, q] of grammar.entries()) {
