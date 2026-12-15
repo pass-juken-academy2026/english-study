@@ -49,7 +49,7 @@ for(const examType of ['saitama','common']){
  validate(rows,q=>q.options,q=>q.answer,'Weak-area '+examType);
  if(!balanced(simulatedBalancedPositions(rows,q=>q.options,q=>q.answer)))errors.push('Weak-area '+examType+': answer positions imbalanced');
 }
-for(const q of weakMock){if(/^(What|Why|How|Which|When|Where|Who)\\b/.test(q.question||'')&&!String(q.passage||'').trim())errors.push(q.id+': comprehension question is missing its passage');}
+for(const q of weakMock){if(/^(What|Why|How|Which|When|Where|Who)\b/.test(q.question||'')&&!String(q.passage||'').trim())errors.push(q.id+': comprehension question is missing its passage');}
 
 if(!source.includes('function rebalanceEnglishOptionGroup')||!source.includes('rebalanceEnglishCommonReading()')||!source.includes('rebalanceEnglishListeningOptions()')||!source.includes('rebalanceEnglishMockOptions()')||!source.includes('rebalanceEnglishWeakMockOptions()'))errors.push('Answer-position balancing hooks are missing.');
 if(!source.includes('englishCommonReadingSeen_')||!source.includes('englishCommonListeningSeen')||!source.includes('englishSaitamaMockSeen')||!source.includes('refill'))errors.push('No-repeat exam rotation hooks are missing.');
