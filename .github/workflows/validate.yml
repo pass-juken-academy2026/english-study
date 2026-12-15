@@ -163,3 +163,5 @@ jobs:
         run: node tests/common-test-audit.cjs
       - name: Check English exam answer balance and no-repeat rotation
         run: node tests/answer-balance-rotation.test.cjs
+      - name: Check English core bank counts and structure
+        run: node tests/english-core-bank-counts.test.cjs
