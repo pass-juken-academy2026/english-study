@@ -165,3 +165,5 @@ jobs:
         run: node tests/answer-balance-rotation.test.cjs
       - name: Check English core bank counts and structure
         run: node tests/english-core-bank-counts.test.cjs
+      - name: Check English short and reading quality
+        run: node tests/english-short-reading-quality.test.cjs
