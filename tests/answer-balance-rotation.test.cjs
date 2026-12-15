@@ -45,7 +45,8 @@ for(const group of listeningGroups.values())if(!balanced(simulatedBalancedPositi
 for(const set of mock)if(!balanced(simulatedBalancedPositions(set.questions,q=>q[1],q=>q[2])))errors.push(set.title+': mock answer positions imbalanced');
 for(const examType of ['saitama','common']){
  const rows=weakMock.filter(q=>q.examType===examType);
- if(rows.length!==15)errors.push(examType+': expected 15 weak-area mock questions');
+ const expectedCount=examType==='saitama'?16:14;
+ if(rows.length!==expectedCount)errors.push(examType+': expected '+expectedCount+' weak-area mock questions');
  validate(rows,q=>q.options,q=>q.answer,'Weak-area '+examType);
  if(!balanced(simulatedBalancedPositions(rows,q=>q.options,q=>q.answer)))errors.push('Weak-area '+examType+': answer positions imbalanced');
 }
