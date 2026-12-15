@@ -11,12 +11,14 @@ function extractArray(marker){
 const common=extractArray('const EN_COMMON_SECTIONS=');
 const listening=extractArray('const COMMON_LISTENING_TEST=');
 const mock=extractArray('const SAITAMA_MOCK_SETS=');
+const weakMock=extractArray('const mock=');
 if(common.length!==8)errors.push('Expected eight reading sections.');
 if(common.reduce((n,s)=>n+s.questions.length,0)!==60)errors.push('Expected 60 reading questions.');
 if(common.reduce((n,s)=>n+s.target,0)!==44)errors.push('Expected 44 reading questions per set.');
 if(listening.length!==30)errors.push('Expected 30 listening questions.');
 if(new Set(listening.map(q=>q.audioText)).size!==6)errors.push('Expected six listening groups.');
 if(mock.length!==2||mock.some(s=>s.questions.length!==10))errors.push('Expected two 10-question mock sets.');
+if(weakMock.length!==30)errors.push('Expected 30 supplemental weak-area mock questions.');
 function validate(rows,getOptions,getAnswer,label){
  const seen=new Set();
  for(const [i,q] of rows.entries()){
@@ -41,8 +43,15 @@ for(const section of common)if(!balanced(simulatedBalancedPositions(section.ques
 const listeningGroups=new Map();listening.forEach(q=>{const arr=listeningGroups.get(q.audioText)||[];arr.push(q);listeningGroups.set(q.audioText,arr);});
 for(const group of listeningGroups.values())if(!balanced(simulatedBalancedPositions(group,q=>q.options,q=>q.answer)))errors.push('Listening group answer positions imbalanced');
 for(const set of mock)if(!balanced(simulatedBalancedPositions(set.questions,q=>q[1],q=>q[2])))errors.push(set.title+': mock answer positions imbalanced');
+for(const examType of ['saitama','common']){
+ const rows=weakMock.filter(q=>q.examType===examType);
+ if(rows.length!==15)errors.push(examType+': expected 15 weak-area mock questions');
+ validate(rows,q=>q.options,q=>q.answer,'Weak-area '+examType);
+ if(!balanced(simulatedBalancedPositions(rows,q=>q.options,q=>q.answer)))errors.push('Weak-area '+examType+': answer positions imbalanced');
+}
+for(const q of weakMock){if(/^(What|Why|How|Which|When|Where|Who)\\b/.test(q.question||'')&&!String(q.passage||'').trim())errors.push(q.id+': comprehension question is missing its passage');}
 
-if(!source.includes('function rebalanceEnglishOptionGroup')||!source.includes('rebalanceEnglishCommonReading()')||!source.includes('rebalanceEnglishListeningOptions()')||!source.includes('rebalanceEnglishMockOptions()'))errors.push('Answer-position balancing hooks are missing.');
+if(!source.includes('function rebalanceEnglishOptionGroup')||!source.includes('rebalanceEnglishCommonReading()')||!source.includes('rebalanceEnglishListeningOptions()')||!source.includes('rebalanceEnglishMockOptions()')||!source.includes('rebalanceEnglishWeakMockOptions()'))errors.push('Answer-position balancing hooks are missing.');
 if(!source.includes('englishCommonReadingSeen_')||!source.includes('englishCommonListeningSeen')||!source.includes('englishSaitamaMockSeen')||!source.includes('refill'))errors.push('No-repeat exam rotation hooks are missing.');
 if(errors.length){console.error(errors.join('\n'));process.exit(1);}
 console.log('English exam banks OK: 8 long reading sections/60 questions (44 per test), 30 listening, two 10-question mocks; distinct options, no duplicate prompts, balanced-key and no-repeat hooks present.');
