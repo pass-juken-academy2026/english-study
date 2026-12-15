@@ -734,6 +734,9 @@ const mock=[
 
 ];
 
+function rebalanceEnglishWeakMockOptions(){const groups=new Map();mock.forEach(q=>{const key=q.examType,rows=groups.get(key)||[];rows.push(q);groups.set(key,rows);});groups.forEach(rows=>rebalanceEnglishOptionGroup(rows,q=>q.options,q=>q.answer,(q,opts)=>q.options=opts));}
+rebalanceEnglishWeakMockOptions();
+
 /* Expanded practice bank: supplemental original questions */
 const EXTRA_WORDS = [
 ["する、行う","do",40],
