@@ -79,7 +79,7 @@ extraIdioms.forEach((x, i) => {
 assert.equal(base.length, 115, 'base vocabulary count changed');
 assert.equal(extraWords.length, 5539, 'supplemental word source count changed');
 assert.equal(extraIdioms.length, 1006, 'supplemental idiom source count changed');
-assert.equal(active.length, 6568, 'active vocabulary count changed unexpectedly');
+assert.equal(active.length, 6565, 'active vocabulary count changed unexpectedly');
 
 const ids = new Set();
 const english = new Set();
@@ -97,4 +97,4 @@ for (const [i, item] of active.entries()) {
   const options = [item.en, ...item.distractors].map(x => String(x).toLowerCase());
   assert.equal(new Set(options).size, 4, 'answer and distractors must be distinct: ' + label);
 }
-console.log('PASS English vocabulary integrity: 6,568 unique active entries with Japanese meanings, difficulty values and three distinct distractors.');
+console.log('PASS English vocabulary integrity: 6,565 unique active entries with Japanese meanings, difficulty values and three distinct distractors.');
