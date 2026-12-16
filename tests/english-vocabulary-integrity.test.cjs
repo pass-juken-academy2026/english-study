@@ -77,9 +77,21 @@ extraIdioms.forEach((x, i) => {
 });
 
 assert.equal(base.length, 115, 'base vocabulary count changed');
-assert.equal(extraWords.length, 5539, 'supplemental word source count changed');
-assert.equal(extraIdioms.length, 1006, 'supplemental idiom source count changed');
+assert.equal(extraWords.length, 5521, 'supplemental word source count changed');
+assert.equal(extraIdioms.length, 991, 'supplemental idiom source count changed');
 assert.equal(active.length, 6565, 'active vocabulary count changed unexpectedly');
+const allRaw = [
+  ...base.map(x => ({ en: x.en, jp: x.jp })),
+  ...extraWords.map(x => ({ en: x[1], jp: x[0] })),
+  ...extraIdioms.map(x => ({ en: x[1], jp: x[0] }))
+];
+const exactMeaningKeys = allRaw.map(x =>
+  String(x.en).normalize('NFKC').trim().toLowerCase() + '\\u0000' +
+  String(x.jp).normalize('NFKC').trim()
+);
+assert.equal(new Set(exactMeaningKeys).size, exactMeaningKeys.length,
+  'duplicate source entry with the same English expression and Japanese meaning');
+
 
 const ids = new Set();
 const english = new Set();
