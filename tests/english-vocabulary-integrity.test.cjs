@@ -77,7 +77,7 @@ function addActive(item) {
   active.push(item);
   known.set(key, item);
 }
-base.forEach(addActive);
+base.forEach(item => addActive({ ...item }));
 extraWords.forEach((x, i) => {
   if (!Array.isArray(x) || x.length < 3) return;
   addActive({
