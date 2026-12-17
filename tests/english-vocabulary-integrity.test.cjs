@@ -51,29 +51,48 @@ function chooseDistractors(pool, index, answer, fallback) {
   return out.length === 3 ? out : fallback;
 }
 
-const active = [...base];
-const known = new Set(base.map(x => String(x.en).toLowerCase()));
+const active = [];
+const known = new Map();
+function normalizeEnglish(value) {
+  return String(value || '').normalize('NFKC').trim().toLowerCase().replace(/\\s+/g, ' ');
+}
+function mergeJapaneseGloss(existing, incoming) {
+  const parts = [];
+  for (const raw of [existing, incoming]) {
+    for (const part of String(raw || '').split(/[、,，／/;；]+/).map(x => x.trim()).filter(Boolean)) {
+      const key = part.normalize('NFKC').toLowerCase().replace(/\\s+/g, ' ');
+      if (key && !parts.some(x => x.normalize('NFKC').toLowerCase().replace(/\\s+/g, ' ') === key)) parts.push(part);
+    }
+  }
+  return parts.join('、');
+}
+function addActive(item) {
+  const key = normalizeEnglish(item.en);
+  if (!key) return;
+  const existing = known.get(key);
+  if (existing) {
+    existing.jp = mergeJapaneseGloss(existing.jp, item.jp);
+    return;
+  }
+  active.push(item);
+  known.set(key, item);
+}
+base.forEach(addActive);
 extraWords.forEach((x, i) => {
   if (!Array.isArray(x) || x.length < 3) return;
-  const key = String(x[1]).toLowerCase();
-  if (known.has(key)) return;
-  active.push({
+  addActive({
     id: 'xw' + String(i + 1).padStart(3, '0'),
     jp: x[0], en: x[1], level: x[2],
     distractors: chooseDistractors(wordOptions, i, x[1], ['make', 'take', 'give'])
   });
-  known.add(key);
 });
 extraIdioms.forEach((x, i) => {
   if (!Array.isArray(x) || x.length < 3) return;
-  const key = String(x[1]).toLowerCase();
-  if (known.has(key)) return;
-  active.push({
+  addActive({
     id: 'xi' + String(i + 1).padStart(3, '0'),
     jp: x[0], en: x[1], level: x[2],
     distractors: chooseDistractors(idiomOptions, i, x[1], ['at first', 'in fact', 'at last'])
   });
-  known.add(key);
 });
 
 assert.equal(base.length, 115, 'base vocabulary count changed');
@@ -91,6 +110,27 @@ const exactMeaningKeys = allRaw.map(x =>
 );
 assert.equal(new Set(exactMeaningKeys).size, exactMeaningKeys.length,
   'duplicate source entry with the same English expression and Japanese meaning');
+const byEnglish = new Map();
+for (const item of allRaw) {
+  const key = normalizeEnglish(item.en);
+  if (!byEnglish.has(key)) byEnglish.set(key, []);
+  byEnglish.get(key).push(item);
+}
+const duplicateGroups = [...byEnglish.entries()].filter(([, items]) => items.length > 1);
+assert.equal(duplicateGroups.length, 62, 'source duplicate-English group count changed');
+assert.ok(duplicateGroups.every(([, items]) => items.length === 2),
+  'unexpected source English expression appears more than twice');
+const activeByEnglish = new Map(active.map(item => [normalizeEnglish(item.en), item]));
+for (const [key, items] of duplicateGroups) {
+  const merged = activeByEnglish.get(key);
+  assert.ok(merged, 'missing merged active entry for ' + key);
+  const glosses = items.flatMap(item => String(item.jp).split(/[、,，／/;；]+/).map(x => x.trim()).filter(Boolean));
+  for (const gloss of glosses) {
+    assert.ok(String(merged.jp).includes(gloss),
+      'merged Japanese meanings lost for ' + key + ': ' + gloss);
+  }
+}
+
 
 
 const ids = new Set();
