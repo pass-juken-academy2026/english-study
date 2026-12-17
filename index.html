@@ -7267,21 +7267,41 @@ function chooseDistractors(pool,index,answer,fallback){
  }
  return out.length===3?out:fallback;
 }
-const knownEnglish=new Set(vocab.map(q=>String(q.en).toLowerCase()));
-EXTRA_WORDS.forEach((x,i)=>{
+function vocabEnglishKey(value){return String(value||"").normalize("NFKC").trim().toLowerCase().replace(/\\s+/g," ");}
+function mergeJapaneseGloss(existing,incoming){
+ const parts=[];
+ for(const raw of [existing,incoming]){
+  for(const part of String(raw||"").split(/[、,，／/;；]+/).map(x=>x.trim()).filter(Boolean)){
+   const key=part.normalize("NFKC").toLowerCase().replace(/\\s+/g," ");
+   if(key&&!parts.some(x=>x.normalize("NFKC").toLowerCase().replace(/\\s+/g," ")===key))parts.push(part);
+  }
+ }
+ return parts.join("、");
+}
+const knownEnglish=new Map();
+for(const q of vocab){
+ const key=vocabEnglishKey(q.en);
+ if(!key)continue;
+ if(knownEnglish.has(key)){
+  const existing=knownEnglish.get(key);
+  existing.jp=mergeJapaneseGloss(existing.jp,q.jp);
+ }else knownEnglish.set(key,q);
+}
+function addUniqueVocabulary(x,index,kind){
  if(!Array.isArray(x)||x.length<3)return;
- const key=String(x[1]).toLowerCase();
- if(knownEnglish.has(key))return;
- vocab.push({id:"xw"+String(i+1).padStart(3,"0"),kind:"word",jp:x[0],en:x[1],level:x[2],distractors:chooseDistractors(wordOptions,i,x[1],["make","take","give"])});
- knownEnglish.add(key);
-});
-EXTRA_IDIOMS.forEach((x,i)=>{
- if(!Array.isArray(x)||x.length<3)return;
- const key=String(x[1]).toLowerCase();
- if(knownEnglish.has(key))return;
- vocab.push({id:"xi"+String(i+1).padStart(3,"0"),kind:"idiom",jp:x[0],en:x[1],level:x[2],distractors:chooseDistractors(idiomOptions,i,x[1],["at first","in fact","at last"])});
- knownEnglish.add(key);
-});
+ const key=vocabEnglishKey(x[1]);
+ if(!key)return;
+ const existing=knownEnglish.get(key);
+ if(existing){
+  existing.jp=mergeJapaneseGloss(existing.jp,x[0]);
+  return;
+ }
+ const item={id:(kind==="idiom"?"xi":"xw")+String(index+1).padStart(3,"0"),kind,jp:x[0],en:x[1],level:x[2],distractors:chooseDistractors(kind==="idiom"?idiomOptions:wordOptions,index,x[1],kind==="idiom"?["at first","in fact","at last"]:["make","take","give"])};
+ vocab.push(item);
+ knownEnglish.set(key,item);
+}
+EXTRA_WORDS.forEach((x,i)=>addUniqueVocabulary(x,i,"word"));
+EXTRA_IDIOMS.forEach((x,i)=>addUniqueVocabulary(x,i,"idiom"));
 /* Create a broad grammar bank from reusable, checked structures. */
 const grammarPatterns=[
 {topic:0,level:45,q:"{s} usually ___ {v} on weekdays.",opts:["{a}","{b}","{c}","{d}"],ans:"{a}",exp:"usually は習慣を表すため、現在形を使う。"},
